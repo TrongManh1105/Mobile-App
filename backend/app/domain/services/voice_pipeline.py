@@ -159,10 +159,10 @@ class VoiceNLUPipeline:
 
             # Extract quantity
             qty = 1
-            # Check prefix words like "2 bát", "1 cốc", "3 phần", "hai phần", "một đĩa", "1 ổ", "1 ly"
+            # Check prefix words like "2 bát", "1 cốc", "3 phần", "hai phần", "một đĩa", "1 ổ", "1 ly", "2 quả"
             match_num = re.match(
                 r"^(\d+|một|mot|hai|ba|bốn|bon|tư|năm|nam|sáu|sau|bảy|bay|tám|tam|chín|chin|mười|đôi|cặp)\s*"
-                r"(bát|tô|phần|đĩa|cốc|ly|chén|suất|hộp|ổ|chai|lon|gói|miếng)?\s*",
+                r"(bát|tô|phần|đĩa|cốc|ly|chén|suất|hộp|ổ|chai|lon|gói|miếng|quả|cuốn|cây|niêu|tộ|hũ|chiếc)?\s*",
                 seg,
                 flags=re.IGNORECASE
             )
@@ -172,7 +172,7 @@ class VoiceNLUPipeline:
                 seg = seg[match_num.end():].strip()
 
             # Clean standalone leading classifier if user spoke e.g. "cốc trà đá" or "đĩa quẩy giòn"
-            seg = re.sub(r"^(bát|tô|phần|đĩa|cốc|ly|chén|suất|hộp|ổ|chai|lon|gói|miếng)\s+", "", seg, flags=re.IGNORECASE).strip()
+            seg = re.sub(r"^(bát|tô|phần|đĩa|cốc|ly|chén|suất|hộp|ổ|chai|lon|gói|miếng|quả|cuốn|cây|niêu|tộ|hũ|chiếc)\s+", "", seg, flags=re.IGNORECASE).strip()
 
             if seg:
                 # Capitalize dish name words

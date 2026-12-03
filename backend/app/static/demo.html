@@ -183,6 +183,9 @@
           <button onclick="setCategory('Bun')" class="cat-pill px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-medium border border-slate-700/50 transition active:scale-95 whitespace-nowrap" data-cat="Bun">
             🥢 Bún & Mì
           </button>
+          <button onclick="setCategory('BanhMi')" class="cat-pill px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-medium border border-slate-700/50 transition active:scale-95 whitespace-nowrap" data-cat="BanhMi">
+            🥖 Bánh Mì
+          </button>
           <button onclick="setCategory('DoAnKem')" class="cat-pill px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-medium border border-slate-700/50 transition active:scale-95 whitespace-nowrap" data-cat="DoAnKem">
             🥟 Ăn Kèm
           </button>
@@ -793,10 +796,13 @@
           <div class="border-b border-amber-500/20 last:border-b-0 py-2.5 flex items-center justify-between text-xs">
             <div class="flex-1 mr-2">
               <p class="font-extrabold text-amber-300 text-xs">${c.combo_name}</p>
+              <button onclick="openDishDetail('${c.complementary_dish.id}')" class="text-[11px] text-slate-300 hover:text-amber-300 underline decoration-dotted mt-0.5 text-left">
+                Món lẻ: ${c.complementary_dish.name} (${c.complementary_dish.price.toLocaleString('vi-VN')}đ)
+              </button>
               <div class="flex items-center space-x-2 text-xs mt-0.5">
                 <span class="text-slate-500 line-through tabular-nums">${c.original_total.toLocaleString('vi-VN')}đ</span>
                 <span class="text-emerald-400 font-bold tabular-nums">${c.discounted_total.toLocaleString('vi-VN')}đ</span>
-                <span class="bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded font-bold">-${c.discount_rate * 100}%</span>
+                <span class="bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded font-bold">-${Math.round(c.discount_rate * 100)}%</span>
               </div>
             </div>
             <button onclick="quickAddToCart('${c.complementary_dish.id}')" aria-label="Thêm ${c.combo_name}" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition active:scale-95">
@@ -1194,6 +1200,14 @@
         { patterns: ["pepsi", "pepsi cola"], targetName: "Pepsi Đóng Lon Ướp Lạnh" },
         { patterns: ["bò húc", "bo huc", "redbull", "red bull", "nước tăng lực"], targetName: "Nước Tăng Lực Bò Húc (Red Bull)" },
         { patterns: ["7up", "seven up", "bảy up", "bay up"], targetName: "7Up Vị Chanh Ướp Lạnh" },
+        { patterns: ["cà phê trứng", "cafe trứng", "ca phe trung", "cf trung"], targetName: "Cà Phê Trứng Hà Nội" },
+        { patterns: ["nước mía", "nuoc mia", "mía tắc", "mia tac"], targetName: "Nước Mía Tắc Tươi Ép" },
+        { patterns: ["sinh tố bơ", "sinh to bo", "bơ sáp"], targetName: "Sinh Tố Bơ Sáp Đắk Lắk" },
+        { patterns: ["tái chín", "tai chin", "phở tái chín", "pho tai chin"], targetName: "Phở Bò Tái Chín" },
+        { patterns: ["bắp gầu", "bap gau", "tái gầu", "tai gau", "phở bắp"], targetName: "Phở Bò Bắp Gầu" },
+        { patterns: ["gân chín", "gan chin", "phở gân", "pho gan", "gân bò"], targetName: "Phở Bò Gân Chín" },
+        { patterns: ["phở trộn", "pho tron"], targetName: "Phở Bò Trộn Chua Ngọt" },
+        { patterns: ["phở cuốn", "pho cuon"], targetName: "Phở Cuốn Bò Xào Hà Nội" },
         { patterns: ["tái nạm", "tai nam", "phở tái nạm", "pho tai nam"], targetName: "Phở Bò Tái Nạm Truyền Thống" },
         { patterns: ["phở chín", "pho chin", "bò chín", "bo chin", "nạm gầu", "chín nạm", "chin nam"], targetName: "Phở Bò Chín Nạm Gầu Giòn" },
         { patterns: ["quẩy", "quay", "bánh quẩy", "banh quay"], targetName: "Quẩy Giòn Phở Vàng Ươm" },
@@ -1205,10 +1219,16 @@
         { patterns: ["nước mơ", "nuoc mo"], targetName: "Nước Mơ Chùa Hương Ướp Lạnh" },
         { patterns: ["nước uống", "nước ngọt", "đồ uống", "nuoc uong", "do uong", "giải khát", "nước", "nuoc", "đồ gì đó", "nước gì đó", "thức uống"], category: "DoUong" },
         { patterns: ["trứng chần", "trung chan", "hột gà", "trứng"], targetName: "Trứng Chần Nước Béo" },
+        { patterns: ["gỏi cuốn", "goi cuon", "cuốn tôm thịt"], targetName: "Gỏi Cuốn Tôm Thịt Chấm Tương" },
+        { patterns: ["nem nướng", "nem nuong", "nha trang"], targetName: "Nem Nướng Nha Trang Cuốn Rau" },
+        { patterns: ["đậu phụ tẩm hành", "dau phu tam hanh", "đậu tẩm hành", "đậu rán"], targetName: "Đậu Phụ Tẩm Hành Giòn Rụm" },
         { patterns: ["nem rán", "chả giò", "nem ran", "cha gio", "nem"], targetName: "Nem Rán Hà Nội Giòn Rụm" },
         { patterns: ["chả cốm", "cha com"], targetName: "Chả Cốm Chiên Giòn Mùa Thu" },
         { patterns: ["canh khổ qua", "canh muop dang", "khổ qua"], targetName: "Canh Khổ Qua Nhồi Thịt" },
         { patterns: ["bánh mì chảo", "banh mi chao"], targetName: "Bánh Mì Chảo Xíu Mại Pate Trứng" },
+        { patterns: ["bánh mì thập cẩm", "banh mi thap cam"], targetName: "Bánh Mì Thập Cẩm Sài Gòn" },
+        { patterns: ["bánh mì ốp la", "banh mi op la", "bánh mì trứng"], targetName: "Bánh Mì Ốp La Pate Bơ" },
+        { patterns: ["bánh mì bò kho", "banh mi bo kho", "bò kho"], targetName: "Bánh Mì Bò Kho Chấm Sốt" },
         { patterns: ["bánh mì thịt", "bánh mì giòn", "banh mi thit", "bánh mì", "banh mi"], targetName: "Bánh Mì Thịt Nướng Pate Giòn" },
         { patterns: ["sốt vang", "sot vang"], targetName: "Phở Bò Sốt Vang Ngũ Vị" },
         { patterns: ["tái lăn", "tai lan"], targetName: "Phở Bò Tái Lăn Hà Nội" },
@@ -1216,6 +1236,10 @@
         { patterns: ["phở gà", "pho ga"], targetName: "Phở Gà Ta Thảo Mộc" },
         { patterns: ["phở chay", "pho chay"], targetName: "Phở Chay Nấm Hương Hạt Sen" },
         { patterns: ["phở", "pho"], targetName: "Phở Bò Tái Lăn Hà Nội" },
+        { patterns: ["cơm sườn nướng", "com suon nuong", "sườn mật ong"], targetName: "Cơm Sườn Nướng Mật Ong" },
+        { patterns: ["cá kho tộ", "ca kho to", "cơm cá kho"], targetName: "Cơm Cá Kho Tộ Miền Tây" },
+        { patterns: ["bò lúc lắc", "bo luc lac", "cơm bò lúc lắc"], targetName: "Cơm Bò Lúc Lắc Khoai Tây" },
+        { patterns: ["cơm rang hải sản", "com rang hai san", "cơm chiên hải sản"], targetName: "Cơm Rang Hải Sản Trứng Vàng" },
         { patterns: ["cơm tấm", "com tam", "sườn bì chả"], targetName: "Cơm Tấm Sườn Bì Chả Đặc Biệt" },
         { patterns: ["cơm gà xối mỡ", "ga xoi mo", "xối mỡ"], targetName: "Cơm Gà Xối Mỡ Giòn Da" },
         { patterns: ["cơm gà hải nam", "cơm gà luộc", "ga hai nam"], targetName: "Cơm Gà Hải Nam Luộc Da Vàng" },
@@ -1223,10 +1247,17 @@
         { patterns: ["cơm rang dưa bò", "dưa bò", "dua bo"], targetName: "Cơm Rang Dưa Bò Phố Cổ" },
         { patterns: ["cơm niêu chay", "com nieu", "cơm chay"], targetName: "Cơm Niêu Chay Đậu Hũ Sốt Nấm" },
         { patterns: ["cơm", "com"], targetName: "Cơm Tấm Sườn Bì Chả Đặc Biệt" },
+        { patterns: ["bún riêu", "bun rieu", "riêu cua"], targetName: "Bún Riêu Cua Bò Giò" },
+        { patterns: ["bún thang", "bun thang"], targetName: "Bún Thang Hà Nội" },
+        { patterns: ["bún cá", "bun ca", "cá rô đồng"], targetName: "Bún Cá Rô Đồng Hải Phòng" },
+        { patterns: ["hủ tiếu", "hu tieu", "nam vang"], targetName: "Hủ Tiếu Nam Vang Tôm Thịt" },
+        { patterns: ["miến lươn", "mien luon", "lươn trộn"], targetName: "Miến Lươn Trộn Nghệ An" },
         { patterns: ["bún bò", "bun bo", "sa tế"], targetName: "Bún Bò Huế Cốt Đậm Sa Tế" },
         { patterns: ["bún chả", "bun cha"], targetName: "Bún Chả Hà Nội Nướng Than Hoa" },
         { patterns: ["bún đậu", "bun dau", "mắm tôm"], targetName: "Bún Đậu Mắm Tôm Mẹt Đầy Đủ" },
-        { patterns: ["bún thịt nướng", "bun thit nuong"], targetName: "Bún Thịt Nướng Chả Giòn" },
+        { patterns: ["bún thịt nướng", "bun thit nuong"], targetName: "Bún Thịt Nướng Chả Giò Giòn" },
+        { patterns: ["bánh flan", "banh flan", "caramen", "flan"], targetName: "Bánh Flan Caramen Trứng Sữa" },
+        { patterns: ["chè khúc bạch", "che khuc bach", "khúc bạch"], targetName: "Chè Khúc Bạch Hạnh Nhân" },
         { patterns: ["sữa chua nếp cẩm", "sữa chua", "sua chua", "nếp cẩm", "nep cam"], targetName: "Sữa Chua Nếp Cẩm Phố Cổ" },
         { patterns: ["chè bưởi", "che buoi", "chè", "tráng miệng"], targetName: "Chè Bưởi An Giang Nước Cốt Dừa" },
         { patterns: ["mì quảng", "mi quang"], targetName: "Mì Quảng Tôm Thịt Trứng Cút" }
