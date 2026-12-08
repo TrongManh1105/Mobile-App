@@ -1,3 +1,9 @@
+databases:
+  - name: voice-food-db
+    databaseName: vocalicious
+    user: vocalicious_user
+    plan: free
+
 services:
   - type: web
     name: voice-food-app
@@ -8,8 +14,9 @@ services:
       - key: PYTHONPATH
         value: backend
       - key: DATABASE_URL
-        value: sqlite+aiosqlite:///./food_app.db
+        fromDatabase:
+          name: voice-food-db
+          property: connectionString
       - key: PYTHONUNBUFFERED
         value: "1"
     plan: free
-

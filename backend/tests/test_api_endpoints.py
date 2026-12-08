@@ -79,3 +79,28 @@ async def test_order_creation_and_status_update():
         assert status_resp.status_code == 200
         assert status_resp.json()["status"] == "PREPARING"
 
+        # Simulate F5 reload: fetch order directly from DB by order_id
+        reload_resp = await client.get(f"/api/v1/orders/{order_id}")
+        assert reload_resp.status_code == 200
+        reloaded = reload_resp.json()
+        assert reloaded["order_id"] == order_id
+        assert reloaded["status"] == "PREPARING"
+        assert reloaded["total_amount"] == 65000
+        assert len(reloaded["items"]) == 1
+        assert "wa.me" in reloaded["whatsapp_url"]
+        assert len(reloaded["formatted_message"]) > 20
+
+        # Simulate lookup by customer phone from DB
+        hist_resp = await client.get("/api/v1/orders/history/by-phone/0988888888")
+        assert hist_resp.status_code == 200
+        history = hist_resp.json()
+        assert any(o["order_id"] == order_id for o in history)
+
+
+def test_postgres_url_normalization():
+    from app.core.config import normalize_database_url
+    assert normalize_database_url("postgres://u:p@host:5432/db") == "postgresql+asyncpg://u:p@host:5432/db"
+    assert normalize_database_url("postgresql://u:p@host:5432/db") == "postgresql+asyncpg://u:p@host:5432/db"
+    assert normalize_database_url("postgresql+asyncpg://u:p@host:5432/db") == "postgresql+asyncpg://u:p@host:5432/db"
+    assert normalize_database_url("sqlite+aiosqlite:///./food_app.db") == "sqlite+aiosqlite:///./food_app.db"
+

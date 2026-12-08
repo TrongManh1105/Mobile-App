@@ -1,6 +1,24 @@
 version: '3.8'
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: voice-food-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vocalicious
+      POSTGRES_USER: vocalicious_user
+      POSTGRES_PASSWORD: vocalicious_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vocalicious_user -d vocalicious"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   voice-food-app:
     build:
       context: .
@@ -8,21 +26,21 @@ services:
     image: trongmanhhh/voice-food-app:latest
     container_name: voice-food-app
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "8000:8000"
     environment:
       - PORT=8000
-      - DATABASE_URL=sqlite+aiosqlite:///./food_app.db
+      - DATABASE_URL=postgresql+asyncpg://vocalicious_user:vocalicious_password@postgres:5432/vocalicious
       - PYTHONUNBUFFERED=1
-    volumes:
-      - food_app_data:/app/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 10s
+      start_period: 15s
 
 volumes:
-  food_app_data:
-
+  postgres_data:

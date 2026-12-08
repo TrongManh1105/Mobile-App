@@ -1012,24 +1012,23 @@ async def seed_database():
             )
             return
 
-        # Refresh dataset with new dishes, images, combos and POIs
-        print("Refreshing database with updated dishes, images, combos, and POIs...")
-        await session.execute(delete(Combo))
-        await session.execute(delete(Dish))
-        await session.execute(delete(NearbyPOI))
-        await session.commit()
+        # Non-destructive UPSERT (an toàn khóa ngoại với bảng order_items trên PostgreSQL)
+        print("Syncing database with updated dishes, images, combos, and POIs (UPSERT)...")
 
-        print(f"Seeding {len(SAMPLE_DISHES)} distinctive dishes...")
+        print(f"Upserting {len(SAMPLE_DISHES)} distinctive dishes...")
         for dish_data in SAMPLE_DISHES:
-            session.add(Dish(**dish_data))
+            await session.merge(Dish(**dish_data))
+        await session.flush()
 
+        # Refresh combos (không bị bảng orders tham chiếu)
+        await session.execute(delete(Combo))
         print(f"Seeding {len(SAMPLE_COMBOS)} combos...")
         for combo_data in SAMPLE_COMBOS:
             session.add(Combo(**combo_data))
 
-        print(f"Seeding {len(SAMPLE_POIS)} POIs...")
+        print(f"Upserting {len(SAMPLE_POIS)} POIs...")
         for poi_data in SAMPLE_POIS:
-            session.add(NearbyPOI(**poi_data))
+            await session.merge(NearbyPOI(**poi_data))
 
         await session.commit()
         print("Database seeding completed successfully!")

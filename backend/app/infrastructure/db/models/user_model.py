@@ -10,5 +10,5 @@ class User(Base):
     full_name = Column(String, nullable=False)
     is_vegetarian = Column(Boolean, default=False)
     preferred_flavors = Column(JSON, default=list)  # e.g. ["cay", "chua_ngot"]
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 

@@ -332,7 +332,7 @@
         </div>
 
         <!-- Checkout Action Button -->
-        <button onclick="confirmOrder()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-black/40 active:scale-[0.98] transition">
+        <button id="checkout-btn" onclick="confirmOrder()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-black/40 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
           <i class="fa-brands fa-whatsapp text-lg"></i>
           <span>Xác Nhận & Gửi Đơn Cho Quán</span>
         </button>
@@ -387,6 +387,17 @@
               <span class="text-slate-500 text-xs">Mời lấy</span>
             </div>
           </div>
+        </div>
+
+        <!-- Persisted Order Summary (Loaded from DB, survives F5 reload) -->
+        <div id="tracking-order-summary" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="font-bold text-white flex items-center">
+              <i class="fa-solid fa-receipt text-amber-400 mr-1.5"></i> Chi tiết đơn đã lưu
+            </span>
+            <span id="tracking-order-total" class="font-extrabold text-amber-400 tabular-nums">0 VNĐ</span>
+          </div>
+          <div id="tracking-order-items" class="space-y-1 text-slate-300"></div>
         </div>
 
         <!-- WhatsApp Dispatch -->
@@ -545,7 +556,11 @@
       } catch (e) {}
     }
 
-    // App State
+    // App State & Persistence Keys
+    const STORAGE_CART_KEY = 'vocalicious_cart_v1';
+    const STORAGE_CUSTOMER_KEY = 'vocalicious_customer_v1';
+    const STORAGE_ACTIVE_ORDER_KEY = 'vocalicious_active_order_v1';
+
     let allDishes = [];
     let currentCategory = '';
     let cart = [];
@@ -558,11 +573,138 @@
     let waveformAnimInterval = null;
     let speechRecognition = null;
     let lastGeneratedWhatsappMessage = '';
+    let isSubmittingOrder = false;
+
+    function saveCartState() {
+      try {
+        localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+      } catch (e) {}
+    }
+
+    function saveCustomerInfo() {
+      try {
+        const info = {
+          name: document.getElementById('cust-name')?.value || '',
+          phone: document.getElementById('cust-phone')?.value || '',
+          table: document.getElementById('cust-table')?.value || '',
+          note: document.getElementById('cust-note')?.value || ''
+        };
+        localStorage.setItem(STORAGE_CUSTOMER_KEY, JSON.stringify(info));
+      } catch (e) {}
+    }
+
+    function applyOrderToTrackingUI(orderData) {
+      if (!orderData || !orderData.order_id) return;
+      lastGeneratedWhatsappMessage = orderData.formatted_message || '';
+      document.getElementById('tracking-order-id').innerText = '#' + orderData.order_id;
+      document.getElementById('open-whatsapp-btn').href = orderData.whatsapp_url || '#';
+
+      // Render persisted order items & total from DB
+      const summaryBox = document.getElementById('tracking-order-summary');
+      const itemsEl = document.getElementById('tracking-order-items');
+      const totalEl = document.getElementById('tracking-order-total');
+      if (summaryBox && itemsEl && totalEl && Array.isArray(orderData.items) && orderData.items.length > 0) {
+        totalEl.innerText = (orderData.total_amount || 0).toLocaleString('vi-VN') + ' VNĐ';
+        itemsEl.innerHTML = orderData.items.map(it => `
+          <div class="flex justify-between items-start">
+            <span>${it.dish_name} <b class="text-amber-300">x${it.quantity}</b>${it.note ? ` <em class="text-slate-400">(${it.note})</em>` : ''}</span>
+            <span class="tabular-nums text-slate-400">${(it.unit_price * it.quantity).toLocaleString('vi-VN')}đ</span>
+          </div>
+        `).join('');
+        summaryBox.classList.remove('hidden');
+      }
+
+      // Update status badge
+      const statusMap = {
+        'CREATED': 'Đã Tạo Đơn (Chờ Quán Nhận)',
+        'CONFIRMED': 'Quán Đã Xác Nhận Đơn',
+        'PREPARING': 'Bếp Đang Nấu Món',
+        'READY': 'Món Đã Sẵn Sàng! Mời Nhận Món',
+        'COMPLETED': 'Đơn Hàng Đã Hoàn Thành',
+        'CANCELLED': 'Đơn Hàng Đã Hủy'
+      };
+      const statusTextEl = document.getElementById('tracking-status-text');
+      if (statusTextEl && orderData.status) {
+        statusTextEl.innerText = statusMap[orderData.status] || orderData.status;
+      }
+
+      // Compute accurate remaining ETD seconds even after F5 reload
+      const totalEtdSec = (orderData.estimated_prep_time_minutes || 15) * 60;
+      if (orderData.created_at) {
+        const createdMs = new Date(orderData.created_at).getTime();
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - createdMs) / 1000));
+        remainingSeconds = Math.max(0, totalEtdSec - elapsedSec);
+      } else {
+        remainingSeconds = totalEtdSec;
+      }
+      startCountdown();
+      fetchNearbyPOIs(orderData.estimated_prep_time_minutes || 15);
+    }
+
+    async function restorePersistedState() {
+      // 1. Restore customer form inputs
+      try {
+        const savedInfo = JSON.parse(localStorage.getItem(STORAGE_CUSTOMER_KEY) || 'null');
+        if (savedInfo) {
+          if (savedInfo.name) document.getElementById('cust-name').value = savedInfo.name;
+          if (savedInfo.phone) document.getElementById('cust-phone').value = savedInfo.phone;
+          if (savedInfo.table) document.getElementById('cust-table').value = savedInfo.table;
+          if (savedInfo.note) document.getElementById('cust-note').value = savedInfo.note;
+        }
+      } catch (e) {}
+
+      // Bind auto-save on customer inputs
+      ['cust-name', 'cust-phone', 'cust-table', 'cust-note'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', saveCustomerInfo);
+      });
+
+      // 2. Restore cart items from localStorage
+      try {
+        const savedCart = JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || '[]');
+        if (Array.isArray(savedCart) && savedCart.length > 0) {
+          cart = savedCart;
+          updateCartBadges();
+          renderDishesGrid();
+          renderCart();
+          fetchComboRecommendations();
+        }
+      } catch (e) {}
+
+      // 3. Restore active placed order directly from Backend Database (PostgreSQL/SQLite)
+      try {
+        const savedOrderId = localStorage.getItem(STORAGE_ACTIVE_ORDER_KEY);
+        if (savedOrderId) {
+          const res = await fetch(`/api/v1/orders/${encodeURIComponent(savedOrderId)}`);
+          if (res.ok) {
+            const orderData = await res.json();
+            applyOrderToTrackingUI(orderData);
+            showToast(`Đã khôi phục đơn #${orderData.order_id}`);
+            return;
+          } else if (res.status === 404) {
+            localStorage.removeItem(STORAGE_ACTIVE_ORDER_KEY);
+          }
+        }
+        // Fallback: check latest order by customer phone in DB
+        const phone = document.getElementById('cust-phone')?.value?.trim();
+        if (phone) {
+          const histRes = await fetch(`/api/v1/orders/history/by-phone/${encodeURIComponent(phone)}`);
+          if (histRes.ok) {
+            const orders = await histRes.json();
+            if (Array.isArray(orders) && orders.length > 0) {
+              localStorage.setItem(STORAGE_ACTIVE_ORDER_KEY, orders[0].order_id);
+              applyOrderToTrackingUI(orders[0]);
+            }
+          }
+        }
+      } catch (e) {}
+    }
 
     // Initialize App
     window.addEventListener('DOMContentLoaded', async () => {
       buildWaveformBars();
       await fetchCatalog();
+      await restorePersistedState();
     });
 
     async function fetchCatalog() {
@@ -688,6 +830,7 @@
         });
       }
 
+      saveCartState();
       playChime('success');
       showToast(`Đã thêm ${dish.name} vào giỏ!`);
       updateCartBadges();
@@ -703,6 +846,7 @@
         const item = cart.find(it => it.dishId === dishId);
         if (item) item.quantity = newQty;
       }
+      saveCartState();
       playChime('success');
       updateCartBadges();
       renderDishesGrid();
@@ -712,6 +856,7 @@
 
     function clearCart() {
       cart = [];
+      saveCartState();
       updateCartBadges();
       renderDishesGrid();
       renderCart();
@@ -870,13 +1015,19 @@
       closeDishModal();
     }
 
-    // Checkout Order
+    // Checkout Order (Anti double-submit + Persist active order to DB & localStorage)
     async function confirmOrder() {
+      if (isSubmittingOrder) return;
       if (cart.length === 0) {
         showToast('Giỏ hàng trống! Hãy chọn món trước.');
         return;
       }
 
+      isSubmittingOrder = true;
+      const checkoutBtn = document.getElementById('checkout-btn');
+      if (checkoutBtn) checkoutBtn.disabled = true;
+
+      saveCustomerInfo();
       const payload = {
         customer_phone: document.getElementById('cust-phone').value || '0912345678',
         customer_name: document.getElementById('cust-name').value || 'Khách Trải Nghiệm',
@@ -899,20 +1050,34 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `HTTP ${res.status}`);
+        }
         const orderData = await res.json();
 
-        lastGeneratedWhatsappMessage = orderData.formatted_message;
-        document.getElementById('tracking-order-id').innerText = '#' + orderData.order_id;
-        document.getElementById('open-whatsapp-btn').href = orderData.whatsapp_url;
+        // Lưu order_id để khôi phục từ DB sau khi F5 reload
+        try {
+          localStorage.setItem(STORAGE_ACTIVE_ORDER_KEY, orderData.order_id);
+        } catch (e) {}
 
-        remainingSeconds = (orderData.estimated_prep_time_minutes || 15) * 60;
-        startCountdown();
-        fetchNearbyPOIs(orderData.estimated_prep_time_minutes);
+        applyOrderToTrackingUI(orderData);
 
-        showToast('Đặt đơn thành công! Chuyển sang theo dõi');
+        // Xóa giỏ hàng sau khi đơn đã lưu thành công vào DB
+        cart = [];
+        saveCartState();
+        updateCartBadges();
+        renderDishesGrid();
+        renderCart();
+        fetchComboRecommendations();
+
+        showToast('Đặt đơn thành công! Đã lưu đơn vào hệ thống');
         switchTab('tracking');
       } catch (err) {
-        alert('Lỗi tạo đơn: ' + err.message);
+        showToast('Lỗi tạo đơn: ' + err.message);
+      } finally {
+        isSubmittingOrder = false;
+        if (checkoutBtn) checkoutBtn.disabled = false;
       }
     }
 
@@ -1322,6 +1487,7 @@
         const matched = findMatchingDish(nlu.target_item);
         if (matched) {
           cart = cart.filter(it => it.dishId !== matched.id);
+          saveCartState();
           updateCartBadges();
           renderDishesGrid();
           renderCart();
