@@ -5,7 +5,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4+-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://hub.docker.com/r/trongmanhhh/voice-food-app)
-[![Tests](https://img.shields.io/badge/Tests-23%2F23%20Passed-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](https://pytest.org/)
+[![Tests](https://img.shields.io/badge/Tests-24%2F24%20Passed-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](https://pytest.org/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
 ---
@@ -24,7 +24,7 @@ Dự án được xây dựng và phát triển dựa trên cơ sở khoa học 
 | Tiêu Chí | Nghiên Cứu Gốc (IJRASET 2023) | Sản Phẩm Nâng Cấp Trong Dự Án Này |
 | :--- | :--- | :--- |
 | **Công Nghệ Giọng Nói** | Web Speech API (Tiếng Anh cơ bản) | Web Speech API + Bộ bóc tách thực thể NLU Tiếng Việt (Ý định, Tên món, Số lượng, Ghi chú) |
-| **Âm Thanh Phản Hồi** | Thông báo văn bản tĩnh | Web Audio API tổng hợp âm báo chimes đa tần số (Start chime 520Hz/650Hz, Success 880Hz, Error 300Hz) |
+| **Âm Thanh Phản Hồi** | Thông báo văn bản tĩnh | Web Audio API tổng hợp âm báo chimes đa tần số (Mic bật `440Hz`, Nhận diện thành công `523.25Hz → 659.25Hz`) |
 | **Hệ Thống Đề Xuất** | Lọc danh mục cố định | **Content-Based Filtering (Scikit-learn TF-IDF & Cosine Similarity)** theo sở thích, vị giác, độ cay |
 | **Ước Lượng Thời Gian (ETD)** | Thời gian giả định tĩnh | Thuật toán ước tính tải bếp thực tế: $T_{est} = T_{base} + \sum t_i \times \text{queue\_factor}$ |
 | **Trải Nghiệm Chờ Đợi** | Chỉ hiển thị vòng quay chờ | **Định vị điểm tham quan POI lân cận (< 1km)** qua công thức Haversine để khách dạo chơi |
@@ -91,10 +91,10 @@ Mobile-App/
 │   │   ├── domain/services/        # Nghiệp vụ lõi (NLU, ML RecSys, ETD, Haversine, WhatsApp)
 │   │   ├── infrastructure/db/      # SQLAlchemy Models & Seed Data
 │   │   ├── schemas/                # Pydantic v2 DTOs & Request/Response Models
-│   │   ├── static/                 # Giao diện Mobile App Mockup (index.html)
+│   │   ├── static/                 # Giao diện Web Mobile-First (demo.html, index.html, 60 ảnh món ăn)
 │   │   └── main.py                 # FastAPI Application Gateway
 │   ├── requirements.txt            # Thư viện Python
-│   └── tests/                      # Bộ kiểm thử Pytest tự động (18 unit/integration tests)
+│   └── tests/                      # Bộ kiểm thử Pytest tự động (19 unit/integration tests)
 ├── mobile/
 │   ├── src/
 │   │   ├── domain/entities/        # TypeScript Domain Entities (Dish, Order, Cart)
@@ -107,10 +107,12 @@ Mobile-App/
 ├── docker-compose.yml              # Quản lý triển khai đa vùng / môi trường
 ├── render.yaml                     # Cấu hình triển khai tự động 1-click Render.com
 ├── CONSTITUTION.md                 # Quy chuẩn chất lượng kiến trúc
-├── SPECIFICATION.md                # Bản đặc tả kỹ thuật chi tiết
-├── PLAN.md                         # Kế hoạch phát triển
+├── SPECIFICATION.md                # Bản đặc tả SRS & User Stories chuẩn
+├── PLAN.md                         # Kế hoạch kiến trúc hệ thống
 ├── TASKS.md                        # Danh mục công việc & trạng thái
-└── CONVERGENCE.md                  # Báo cáo nghiệm thu & độ khớp mục tiêu
+├── TEST_PLAN.md                    # Kế hoạch kiểm thử 4 cấp độ (Unit, Integration, System, Validation)
+├── CONVERGENCE.md                  # Báo cáo nghiệm thu & độ khớp mục tiêu
+└── tonghop.md                      # Tài liệu tổng hợp toàn bộ quy trình web/app từ đầu tới cuối
 ```
 
 ---

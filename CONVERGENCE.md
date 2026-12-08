@@ -9,7 +9,7 @@
 
 | Mã tài liệu | Phiên bản | Trạng thái | Ngày đánh giá | Tuân thủ toàn diện |
 | :--- | :--- | :--- | :--- | :--- |
-| **CONVERGE-FOOD-001** | **1.0.0** | **CONVERGED & VERIFIED** | 2026-11-05 | [CONSTITUTION.md](file:///d:/Mobile%20App/CONSTITUTION.md), [SPECIFICATION.md](file:///d:/Mobile%20App/SPECIFICATION.md), [PLAN.md](file:///d:/Mobile%20App/PLAN.md), [TASKS.md](file:///d:/Mobile%20App/TASKS.md) |
+| **CONVERGE-FOOD-001** | **1.1.0** | **CONVERGED & VERIFIED** | 2026-12-08 | [CONSTITUTION.md](file:///d:/Mobile%20App/CONSTITUTION.md), [SPECIFICATION.md](file:///d:/Mobile%20App/SPECIFICATION.md), [PLAN.md](file:///d:/Mobile%20App/PLAN.md), [TASKS.md](file:///d:/Mobile%20App/TASKS.md), [TEST_PLAN.md](file:///d:/Mobile%20App/TEST_PLAN.md) |
 
 ---
 
@@ -18,16 +18,16 @@
 Dự án **Mobile App - Voice-Assisted Food Ordering App** đã hoàn thành toàn bộ chu trình phát triển theo chuẩn **Spec-Kit**:
 $$\text{Constitution} \longrightarrow \text{Specification} \longrightarrow \text{Plan} \longrightarrow \text{Tasks} \longrightarrow \text{Implementation} \longrightarrow \mathbf{Convergence}$$
 
-Toàn bộ **25/25 Nhiệm vụ Kỹ thuật** đã được kiểm chứng bằng mã nguồn thực tế và vượt qua **23/23 Bài kiểm thử tự động (100% Passed)** với độ tin cậy tuyệt đối.
+Toàn bộ **25/25 Nhiệm vụ Kỹ thuật** đã được kiểm chứng bằng mã nguồn thực tế và vượt qua **24/24 Bài kiểm thử tự động (100% Passed)** với độ tin cậy tuyệt đối.
 
 ```mermaid
 flowchart TD
     subgraph SpecKit_Pipeline["Quy Trình Chuẩn Spec-Kit (Hoàn Thành 100%)"]
-        C["1. Hiến Chương (Constitution)\nQuy chuẩn Clean Architecture"] --> S["2. Đặc Tả (Specification)\n5 Tính năng nghiệp vụ"]
+        C["1. Hiến Chương (Constitution)\nQuy chuẩn Clean Architecture"] --> S["2. Đặc Tả (Specification)\n5 Tính năng & User Stories"]
         S --> P["3. Kế Hoạch (Plan)\nKiến trúc FastAPI + SQLite/Postgres"]
         P --> T["4. Nhiệm Vụ (Tasks)\n25 Tasks phân rã độc lập"]
-        T --> I["5. Thực Thi (Implement)\nBackend & Mobile Codebase"]
-        I --> CV["6. Hội Tụ (Converge)\n23/23 Tests Passed - Ready to Ship"]
+        T --> I["5. Thực Thi (Implement)\nBackend 60 món & Mobile Core"]
+        I --> CV["6. Hội Tụ (Converge)\n24/24 Tests Passed - Deployed"]
     end
 ```
 
@@ -37,7 +37,7 @@ flowchart TD
 
 | Mã Yêu Cầu | Tên Tính Năng | Mục Tiêu Kỹ Thuật | Tập Tin Mã Nguồn Triển Khai | Kiểm Thử Tự Động Xác Minh | Trạng Thái |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **FR-1** | **Trợ lý Giọng nói (Voice Assistant)** | Bóc tách Intent (`Search`, `AddToCart`, `Remove`, `Confirm`), trích xuất số lượng/ghi chú qua VAD & NLU | [`voice_pipeline.py`](file:///d:/Mobile%20App/backend/app/domain/services/voice_pipeline.py)<br>[`voice.py`](file:///d:/Mobile%20App/backend/app/api/v1/endpoints/voice.py)<br>[`voiceSlice.ts`](file:///d:/Mobile%20App/mobile/src/presentation/state/voiceSlice.ts) | `test_voice_pipeline.py` (5 tests)<br>`voiceAndCart.test.js` (Test 1) | **PASSED** |
+| **FR-1** | **Trợ lý Giọng nói (Voice Assistant)** | Bóc tách Intent (`Search`, `AddToCart`, `Remove`, `Confirm`), trích xuất số lượng/lượng từ/ghi chú qua Web Speech API & NLU | [`voice_pipeline.py`](file:///d:/Mobile%20App/backend/app/domain/services/voice_pipeline.py)<br>[`voice.py`](file:///d:/Mobile%20App/backend/app/api/v1/endpoints/voice.py)<br>[`voiceSlice.ts`](file:///d:/Mobile%20App/mobile/src/presentation/state/voiceSlice.ts) | `test_voice_pipeline.py` (6 tests)<br>`voiceAndCart.test.js` (Test 1) | **PASSED** |
 | **FR-2** | **Hệ Gợi Ý Món Ăn & Combo** | Scikit-learn Cosine Similarity trên ma trận đặc trưng đa chiều, logic combo bổ trợ, cold-start | [`recommendation_engine.py`](file:///d:/Mobile%20App/backend/app/domain/services/recommendation_engine.py)<br>[`recommendations.py`](file:///d:/Mobile%20App/backend/app/api/v1/endpoints/recommendations.py) | `test_recommendation_cosine.py` (6 tests) | **PASSED** |
 | **FR-3** | **Thời Gian Chế Biến & POI Lân Cận** | Tính ETD theo tải bếp và công thức Haversine lọc điểm tham quan $\le 1.0\text{ km}$ khớp với thời gian chờ | [`etd_calculator.py`](file:///d:/Mobile%20App/backend/app/domain/services/etd_calculator.py)<br>[`poi_locator.py`](file:///d:/Mobile%20App/backend/app/domain/services/poi_locator.py)<br>[`poi.py`](file:///d:/Mobile%20App/backend/app/api/v1/endpoints/poi.py) | `test_etd_and_poi.py` (2 tests) | **PASSED** |
 | **FR-4** | **Đặt Đơn Qua WhatsApp & SMS** | Chuyển đổi giỏ hàng sang thông điệp Markdown Emoji, Deep Link `https://wa.me/` và fallback SMS | [`whatsapp_builder.py`](file:///d:/Mobile%20App/backend/app/domain/services/whatsapp_builder.py)<br>[`orders.py`](file:///d:/Mobile%20App/backend/app/api/v1/endpoints/orders.py)<br>[`deepLinkLauncher.ts`](file:///d:/Mobile%20App/mobile/src/core/utils/deepLinkLauncher.ts) | `test_order_whatsapp.py` (1 test)<br>`voiceAndCart.test.js` (Test 4) | **PASSED** |
@@ -74,9 +74,9 @@ flowchart TD
 
 ## 4. TỔNG KẾT KẾT QUẢ KIỂM THỬ (100% PASSED)
 
-- **Backend Pytest Suite:** `18 passed in 14.29s` (0 errors, 0 warnings).
-- **Mobile Client Test Suite:** `5 passed in 1.00s` (0 errors, 0 warnings).
-- **Tổng số ca kiểm thử thành công:** **23/23 Tests Passed (100%)**.
+- **Backend Pytest Suite:** `19 passed` (0 errors).
+- **Mobile Client Test Suite:** `5 passed` (0 errors).
+- **Tổng số ca kiểm thử thành công:** **24/24 Tests Passed (100%)** (xem chi tiết 4 cấp độ kiểm thử tại [TEST_PLAN.md](file:///d:/Mobile%20App/TEST_PLAN.md)).
 
 ---
 
@@ -87,12 +87,13 @@ flowchart TD
 $env:PYTHONPATH="d:\Mobile App\backend"
 uvicorn app.main:app --reload --port 8000
 ```
+- Truy cập giao diện Web Mobile-First: `http://127.0.0.1:8000/demo` (Production: `https://mobile-app-wl4i.onrender.com/demo`)
 - Truy cập Swagger API Docs: `http://127.0.0.1:8000/docs`
-- Cơ sở dữ liệu SQLite đã được khởi tạo và nạp sẵn 22 món ăn, 6 combo và 4 điểm tham quan tại: `d:\Mobile App\food_app.db`.
+- Cơ sở dữ liệu SQLite đã được khởi tạo và nạp sẵn **60 món ăn (7 nhóm), 18 combo và 4 điểm tham quan** cùng **60/60 ảnh cục bộ MD5 duy nhất** tại: `d:\Mobile App\food_app.db`.
 
 ### Chạy Tái Kiểm Thử Hệ Thống (Verification Re-run):
 ```powershell
-# Chạy toàn bộ 23 bài test tự động
+# Chạy toàn bộ 24 bài test tự động
 $env:PYTHONPATH="d:\Mobile App\backend"; pytest backend/tests -v; node --experimental-strip-types --test mobile/tests/voiceAndCart.test.js
 ```
 

@@ -45,15 +45,15 @@ Trải nghiệm Voice-First ẩm thực Việt Nam khép kín từ khâu tiếp 
 
 - **Tên thương hiệu:** Vocalicious (Voice-Assisted Food Ordering & Recommendation System).
 - **Phong cách & Ngôn ngữ:** Giao diện tối hiện đại (Dark Theme) làm nổi bật màu sắc ấm cúng của ẩm thực Việt Nam (vàng hổ phách Amber, xanh ngọc Emerald, đen xám Slate sâu lắng).
-- **Âm thanh nhận diện:** Âm báo chime thanh lịch bằng Web Audio API (Start chime 520Hz/650Hz, Success chime 880Hz, Error chime 300Hz), không làm phiền không gian quán ăn.
+- **Âm thanh nhận diện:** Âm báo chime thanh lịch bằng Web Audio API (`mic = 440Hz` dài `0.15s`, `success = 523.25Hz → 659.25Hz` dài `0.35s`), không làm phiền không gian quán ăn.
 - **Tính chân thực:** Hình ảnh món ăn đại diện đúng văn hóa ẩm thực truyền thống Việt Nam (Phở bò tái lăn, Phở tái nạm, Phở chín, Bánh mì giòn, Bún bò Huế, Trà đào cam sả, Sữa chua nếp cẩm).
 
 ## Evidence on Hand
 
 - **Cơ sở học thuật:** Kế thừa và cải tiến từ nghiên cứu quốc tế *VOCALICIOUS - Voice-Assisted Food Ordering Web Application* (IJRASET, 05/2023, DOI: 10.22214/ijraset.2023.52445).
-- **Bộ dữ liệu thực đơn:** 35 món ăn và đồ uống chuẩn hóa kèm vector hương vị 8 chiều (`backend/app/infrastructure/db/seed.py`).
-- **Hình ảnh cục bộ:** Toàn bộ thư mục `backend/app/static/images/` với hình ảnh chân thực đã được nén tối ưu.
-- **Kiểm thử tự động:** 19/19 test cases Pytest tự động bao phủ NLU, ETD, Haversine, Cosine Recommendation và API endpoints.
+- **Bộ dữ liệu thực đơn:** 60 món ăn và đồ uống chuẩn hóa (7 nhóm danh mục), 18 combo gợi ý và 4 POI kèm vector hương vị 8 chiều (`backend/app/infrastructure/db/seed.py`).
+- **Hình ảnh cục bộ:** Toàn bộ thư mục `backend/app/static/images/` gồm 60/60 ảnh chân thực, MD5 duy nhất (0 trùng lặp), nén tối ưu `26.1–83.5 KB` (`640×480` JPEG).
+- **Kiểm thử tự động:** 24/24 test cases tự động PASSED (`19` Pytest backend + `5` Node.js Mobile Core) bao phủ NLU, ETD, Haversine, Cosine Recommendation, API endpoints và State Reducers.
 - **Hạ tầng triển khai thực tế:** Production URL `https://mobile-app-wl4i.onrender.com` và Docker Hub `trongmanhhh/voice-food-app:latest`.
 
 ## Product Principles

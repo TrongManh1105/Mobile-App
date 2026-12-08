@@ -7,9 +7,9 @@
 # TÀI LIỆU ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION)
 ## Dự án: Ứng Dụng Di Động Đặt Đồ Ăn Trợ Lý Giọng Nói (Voice-Assisted Food Ordering App)
 
-| Mã tài liệu | Phiên bản | Trạng thái | Ngày tạo | Tuân thủ |
+| Mã tài liệu | Phiên bản | Trạng thái | Ngày cập nhật | Tuân thủ |
 | :--- | :--- | :--- | :--- | :--- |
-| **SPEC-FOOD-001** | **1.0.0** | **APPROVED** | 2026-11-05 | [CONSTITUTION.md](file:///d:/Mobile%20App/CONSTITUTION.md) |
+| **SPEC-FOOD-001** | **1.1.0** | **APPROVED & SYNCED** | 2026-12-08 | [CONSTITUTION.md](file:///d:/Mobile%20App/CONSTITUTION.md) |
 
 ---
 
@@ -25,6 +25,76 @@ Xây dựng giải pháp di động toàn diện kết hợp trợ lý giọng n
 4. **Hiển thị thời gian & Điểm tham quan lân cận:** Sau khi chốt giỏ, màn hình hiển thị thời gian chế biến dự kiến (ETD Countdown) và tự động đề xuất 3-5 địa điểm tham quan/check-in/quán nước gần quán trong bán kính đi bộ phù hợp với thời gian chờ.
 5. **Xác nhận đặt đơn qua WhatsApp / SMS:** Khách hàng bấm xác nhận -> Ứng dụng tự động chuyển đổi cấu hình giỏ hàng thành thông điệp chuẩn hóa có cấu trúc và mở ứng dụng WhatsApp (hoặc SMS) gửi trực tiếp đến chủ quán.
 6. **Theo dõi đơn thời gian thực:** Trạng thái đơn được cập nhật real-time qua WebSocket từ khi quán nhận đơn đến khi hoàn thành món.
+
+### 1.3. Bộ User Stories Chuẩn (Requirement Engineering)
+Tuân thủ công thức chuẩn: **`As a <actor>, I want to <actions> so that <Constraints>`**, làm rõ ràng buộc **Giao diện (Dữ liệu, Màu sắc, Responsive)** và **Quy trình (Workflow)** cho từng chức năng:
+
+#### US-01: Gọi món bằng giọng nói tiếng Việt tự nhiên
+- **User Story:** *As a* **Thực khách đang bận tay tại quán (Dine-in / Takeaway)**, *I want to* **ra lệnh gọi món bằng giọng nói tiếng Việt kèm số lượng và ghi chú khẩu vị** *so that* **tôi có thể hoàn tất chọn món dưới 30 giây, không cần gõ phím, hệ thống tự lọc từ đệm khẩu ngữ và yêu cầu nói lại nếu độ tin cậy `< 0.65`**.
+- **Ràng buộc Giao diện (UI/UX):**
+  - **Dữ liệu hiển thị:** Nút Micro trung tâm có hiệu ứng hào quang, 16 thanh sóng âm động (Dynamic Waveform), bong bóng văn bản ghi nhận trực tiếp (Live Transcript), badge trạng thái và âm báo Chime (`440Hz` khi bật mic, `523.25Hz → 659.25Hz` khi nhận diện thành công).
+  - **Màu sắc:** Nền tối Dark Theme (`Slate-950 / Slate-900`) kết hợp điểm nhấn vàng hổ phách (`Amber-500/400`) tạo độ tương phản cao, dễ nhìn trong quán ăn.
+  - **Responsive:** Thiết kế Mobile-First (`max-w-[430px]`), vùng chạm nút micro `≥ 48x48dp` tương thích smartphone và trình duyệt desktop.
+- **Quy trình (Workflow):**
+  1. Khách chạm Micro → phát chime bật mic (`440Hz`) → Web Speech API thu giọng nói tiếng Việt (`vi-VN`).
+  2. Gửi transcript qua WebSocket `/api/v1/voice/stream` (tự động fallback sang HTTP `POST /api/v1/voice/parse` nếu quá 2 giây).
+  3. `VoiceNLUPipeline` lọc tiền tố/hậu tố khẩu ngữ, tách ý định (`AddToCart`, `RemoveFromCart`, `SearchDish`, `ConfirmOrder`), số lượng, lượng từ (`bát, tô, quả, cuốn, ly...`) và ghi chú vị giác (`ít cay, không hành, nhiều đá...`).
+  4. Khớp món vào thực đơn 60 món → cập nhật giỏ hàng → phát chime thành công và chuyển sang tab Giỏ hàng.
+
+#### US-02: Duyệt thực đơn 60 món, lọc danh mục và xem giá món lẻ minh bạch
+- **User Story:** *As a* **Thực khách xem thực đơn điện tử**, *I want to* **duyệt đầy đủ 60 món ăn Việt Nam theo 7 nhóm danh mục, tìm kiếm theo từ khóa và xem rõ giá bán lẻ từng món kèm (như Trứng chần, Quẩy giòn)** *so that* **tôi có thể tự do gọi lẻ bất kỳ món nào với ảnh chụp khớp 100% món thật và tốc độ tải ảnh nhanh trên mạng di động**.
+- **Ràng buộc Giao diện (UI/UX):**
+  - **Dữ liệu hiển thị:** Lưới Bento 2 cột gồm ảnh món ăn (`640×480`, dung lượng `26–84KB`, 60/60 ảnh MD5 duy nhất khớp đúng món), tên món, thời gian chế biến (`~Xp`), nhãn `CHAY` (nếu có), thẻ hương vị, đơn giá VNĐ rõ ràng và nút tăng/giảm số lượng nhanh.
+  - **Màu sắc:** Thẻ món `Slate-900` viền `Slate-800`, giá nổi bật `Amber-400`, nhãn món chay `Emerald-500`.
+  - **Responsive:** Thanh lọc ngang cuộn mượt gồm 8 nút (`Tất cả`, `Phở Bò/Gà`, `Cơm Tấm/Niêu`, `Bún & Mì`, `Bánh Mì`, `Ăn Kèm`, `Giải Khát`, `Tráng Miệng`) và Modal chi tiết món hỗ trợ chọn ghi chú nhanh.
+- **Quy trình (Workflow):**
+  1. Mở ứng dụng → gọi `GET /api/v1/dishes/` tải toàn bộ 60 món đang phục vụ (`is_available = true`).
+  2. Khách lọc theo danh mục hoặc nhập từ khóa tìm kiếm → lưới món cập nhật tức thì.
+  3. Khách bấm `+` để thêm nhanh hoặc bấm vào thẻ món để mở Modal xem chi tiết, chọn ghi chú khẩu vị, chỉnh số lượng và thêm vào giỏ.
+
+#### US-03: Nhận gợi ý Combo thông minh & đối chiếu giá món lẻ
+- **User Story:** *As a* **Thực khách đã chọn món chính trong giỏ hàng**, *I want to* **xem các gợi ý Combo tiết kiệm phù hợp khẩu vị kèm giá gốc, giá giảm và tên/giá món kèm bán lẻ** *so that* **tôi dễ dàng quyết định ghép combo giảm 10%–15% hoặc xem chi tiết để gọi lẻ theo nhu cầu**.
+- **Ràng buộc Giao diện (UI/UX):**
+  - **Dữ liệu hiển thị:** Khung "Gợi ý Combo Tiết Kiệm AI" trong màn hình Giỏ hàng hiển thị tên combo, dòng link xem món lẻ kèm giá gốc (ví dụ: *Món lẻ: Trứng Chần Nước Béo (12.000đ)*), giá tổng gạch ngang, giá sau giảm, huy hiệu `% giảm giá` và nút `+ Kèm`.
+  - **Màu sắc:** Khung nhấn viền `Amber-500/20`, giá sau giảm `Emerald-400`, huy hiệu giảm giá `Rose-500/20`.
+  - **Responsive:** Tự động co giãn theo danh sách combo gợi ý trên màn hình di động.
+- **Quy trình (Workflow):**
+  1. Khi giỏ hàng thay đổi → gọi `GET /api/v1/recommendations/combos?cart_dish_ids=...`.
+  2. Backend lọc các combo hợp lệ từ 18 combo định nghĩa sẵn (và bổ trợ Cosine Similarity) sao cho món kèm còn phục vụ và chưa có trong giỏ.
+  3. Khách nhấn vào dòng món lẻ để mở Modal xem chi tiết/giá hoặc bấm `+ Kèm` để thêm thẳng vào giỏ hàng.
+
+#### US-04: Xác nhận đơn hàng qua WhatsApp / SMS Deep Link
+- **User Story:** *As a* **Thực khách chốt đơn**, *I want to* **hệ thống tự động tổng hợp giỏ hàng thành hóa đơn văn bản có cấu trúc và mở sẵn WhatsApp/SMS tới chủ quán** *so that* **tôi đặt món chính xác, không phải đọc lại từng món và quán vận hành với chi phí 0đ phí SMS Gateway**.
+- **Ràng buộc Giao diện (UI/UX):**
+  - **Dữ liệu hiển thị:** Form thông tin khách (`Tên`, `Số điện thoại`, `Số bàn/Địa chỉ`, `Ghi chú đơn`), bảng tóm tắt tạm tính/tổng cộng, nút `Xác nhận đặt đơn`, nút `Mở WhatsApp gửi quán` và nút `Sao chép tin nhắn`.
+  - **Màu sắc:** Nút hành động chính `Amber-500` chữ tối `Slate-950`, nút WhatsApp màu xanh `Emerald-500`.
+  - **Responsive:** Form nhập liệu 1 cột rõ ràng, nút CTA full-width dễ bấm bằng ngón cái.
+- **Quy trình (Workflow):**
+  1. Khách điền thông tin bàn/SĐT → bấm Xác nhận → gọi `POST /api/v1/orders/`.
+  2. Backend lưu đơn vào CSDL (`orders`, `order_items`), tính thời gian ETD theo tải bếp, sinh tin nhắn Markdown Emoji chuẩn UTF-8 và URL `https://wa.me/...` (fallback `sms:` trên Mobile Core).
+  3. Ứng dụng chuyển sang màn hình Theo dõi đơn, hiển thị mã đơn `#ORD-...` và nút mở thẳng WhatsApp.
+
+#### US-05: Theo dõi tiến độ bếp (ETD) & khám phá địa điểm tham quan lân cận (POI)
+- **User Story:** *As a* **Thực khách đang chờ bếp nấu**, *I want to* **xem đồng hồ đếm ngược thời gian hoàn thành (ETD), trạng thái bếp thời gian thực và gợi ý các điểm dạo chơi trong bán kính dưới 1km** *so that* **tôi tận dụng thời gian chờ một cách thoải mái mà vẫn quay lại quán đúng lúc món nóng vừa ra**.
+- **Ràng buộc Giao diện (UI/UX):**
+  - **Dữ liệu hiển thị:** Mã đơn hàng, đồng hồ đếm ngược `MM:SS`, thanh tiến trình trạng thái 6 bước, danh sách thẻ POI lân cận (ảnh, tên địa điểm, khoảng cách tính bằng mét, thời gian đi bộ, nút mở Google Maps).
+  - **Màu sắc:** Đồng hồ đếm ngược `Amber-400` dạng `tabular-nums`, trạng thái hoàn thành `Emerald-400`.
+  - **Responsive:** Thẻ POI xếp dọc gọn gàng, nút chỉ đường mở trực tiếp ứng dụng bản đồ trên điện thoại.
+- **Quy trình (Workflow):**
+  1. Sau khi tạo đơn → chạy đồng hồ đếm ngược theo `estimated_prep_time_minutes` và gọi `GET /api/v1/poi/nearby?available_wait_minutes=...`.
+  2. Backend dùng công thức Haversine lọc POI cách quán `≤ 1.0 km` và tổng thời gian đi bộ + tham quan khớp quỹ thời gian chờ.
+  3. Kết nối WebSocket `/api/v1/tracking/ws/{order_id}` nhận cập nhật trạng thái đơn (`CREATED → MESSAGE_SENT → CONFIRMED → PREPARING → READY → COMPLETED`).
+
+### 1.4. Phân Định Phạm Vi Triển Khai (MVP Thực Tế vs. Hướng Mở Rộng)
+Để đảm bảo tính minh bạch kỹ thuật giữa tài liệu SRS và mã nguồn vận hành thực tế:
+- **Phạm vi Đã Triển Khai & Kiểm Chứng (MVP Hiện Tại):**
+  - Giao diện **Adaptive Web Mobile-First** ([demo.html](file:///d:/Mobile%20App/backend/app/static/demo.html)) kết hợp **TypeScript Clean Architecture Core** (`mobile/src/`).
+  - Thu giọng nói bằng **Web Speech API (`vi-VN`)** trên trình duyệt + truyền transcript qua WebSocket/HTTP tới `VoiceNLUPipeline` hỗ trợ **4 Intent chính** (`SearchDish`, `AddToCart`, `RemoveFromCart`, `ConfirmOrder`) kèm lọc từ đệm & bóc tách số lượng/lượng từ/ghi chú.
+  - Cơ sở dữ liệu **60 món ăn (7 nhóm), 18 combo, 4 POI** với **60/60 ảnh cục bộ MD5 duy nhất**.
+  - Thuật toán **Cosine Similarity**, **ETD tải bếp động**, **Haversine POI `< 1km`**, **WhatsApp/SMS Deep Link** và **WebSocket Tracking**.
+- **Hướng Mở Rộng (Future Work):**
+  - Tích hợp thu âm PCM 16kHz + **Silero VAD + Whisper STT** chạy trực tiếp tại server cho môi trường nhiễu cao.
+  - Bổ sung Intent `ModifyQuantity` trực tiếp qua giọng nói và đóng gói giao diện Native UI Flutter/React Native lên Google Play / App Store.
 
 ---
 
@@ -258,14 +328,17 @@ stateDiagram-v2
 
 ## 4. BẢN ĐỒ GIAO TIẾP VÀ API CONTRACTS (FASTAPI BACKEND)
 
-| Phương thức | Endpoint | Mô tả | Định dạng dữ liệu |
+| Phương thức | Endpoint Thực Tế | Mô tả | Định dạng dữ liệu |
 | :--- | :--- | :--- | :--- |
-| `WS` | `/ws/voice-stream` | Streaming âm thanh thời gian thực, VAD & STT NLU | Nhận Binary PCM 16kHz; Trả về JSON NLU Event |
-| `POST` | `/api/v1/recommendations/dishes` | Trả về danh sách món gợi ý bằng Content-Based Cosine Similarity | Body: `{ cart_items: [...], user_preferences: {...} }` |
-| `GET` | `/api/v1/recommendations/combos` | Gợi ý combo bổ trợ cho giỏ hàng hiện tại | Query: `cart_dish_ids=dish_101,dish_102` |
-| `GET` | `/api/v1/poi/nearby` | Lấy danh sách điểm tham quan theo GPS và quỹ thời gian ETD | Query: `lat=21.03&lon=105.82&max_time_minutes=25` |
-| `POST` | `/api/v1/orders/dispatch-payload` | Tạo cấu trúc tin nhắn WhatsApp/SMS chuẩn hóa | Body: `OrderCreateDTO`; Trả về `EncodedMessageDTO` |
-| `WS` | `/ws/orders/{order_id}/tracking` | WebSocket nhận cập nhật trạng thái đơn thời gian thực | Nhận heartbeat ping; Trả về `{ status: "PREPARING", ... }` |
+| `GET` | `/api/v1/dishes/` | Lấy danh sách toàn bộ 60 món ăn (hỗ trợ lọc `category`, `search`, `is_vegetarian`) | Trả về JSON Array `DishResponse[]` |
+| `WS` | `/api/v1/voice/stream` | Kênh WebSocket phân tích giọng nói NLU thời gian thực | Nhận `{ transcript, confidence }`; Trả về `NLU_RECOGNIZED` |
+| `POST` | `/api/v1/voice/parse` | HTTP Fallback phân tích câu lệnh giọng nói tiếng Việt | Body: `{ transcript, confidence }`; Trả về `VoiceNLUResult` |
+| `POST` | `/api/v1/recommendations/dishes` | Gợi ý món ăn bằng Content-Based Cosine Similarity | Body: `{ cart_dish_ids, current_time_hour, is_vegetarian, max_price, limit }` |
+| `GET` | `/api/v1/recommendations/combos` | Gợi ý combo bổ trợ cho giỏ hàng hiện tại | Query: `cart_dish_ids=pho_01,com_01` |
+| `GET` | `/api/v1/poi/nearby` | Lấy danh sách điểm tham quan Haversine `≤ 1km` theo quỹ thời gian chờ | Query: `lat=21.0285&lon=105.8542&available_wait_minutes=20` |
+| `POST` | `/api/v1/orders/` | Tạo đơn hàng, tính ETD và sinh tin nhắn + Deep Link WhatsApp/SMS | Body: `OrderCreateRequest`; Trả về `OrderResponse` |
+| `PATCH` | `/api/v1/orders/{order_id}/status` | Cập nhật trạng thái đơn hàng theo máy trạng thái 6 bước | Body: `{ status: "PREPARING" }` |
+| `WS` | `/api/v1/tracking/ws/{order_id}` | WebSocket đồng bộ cập nhật trạng thái đơn thời gian thực | Trả về JSON Event chuyển trạng thái |
 
 ---
 
