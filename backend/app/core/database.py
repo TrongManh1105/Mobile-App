@@ -1,15 +1,20 @@
+import os
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import declarative_base
+from sqlalchemy.pool import NullPool
 from app.core.config import settings
 
 is_sqlite = settings.DATABASE_URL.startswith("sqlite")
+is_testing = os.getenv("TESTING", "").lower() in ("1", "true", "yes")
 engine_kwargs = {
     "echo": False,
-    "pool_pre_ping": True,
 }
 if is_sqlite:
     engine_kwargs["connect_args"] = {"check_same_thread": False}
+elif is_testing:
+    engine_kwargs["poolclass"] = NullPool
 else:
+    engine_kwargs["pool_pre_ping"] = True
     engine_kwargs["pool_size"] = 5
     engine_kwargs["max_overflow"] = 10
 

@@ -67,7 +67,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U vocalicious_user -d vocalicious_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -97,6 +97,7 @@ jobs:
       - name: Run Backend Pytest suite against PostgreSQL 16
         env:
           PYTHONPATH: backend
+          TESTING: "1"
           DATABASE_URL: postgresql+asyncpg://vocalicious_user:vocalicious_password@localhost:5432/vocalicious_test
         run: pytest backend/tests -v
 
@@ -141,26 +142,26 @@ jobs:
           load: true
           tags: vocalicious-ci:test
 
-      - name: Login to Docker Hub (only on main if secrets configured)
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != ''
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Push Docker image to Docker Hub
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != ''
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/voice-food-app:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/voice-food-app:${{ github.sha }}
-
-      - name: Trigger Render Deploy Hook (optional if configured)
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.RENDER_DEPLOY_HOOK_URL != ''
+      - name: Optional CD - Push Docker Hub & Trigger Render Hook (main branch only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
-          curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
-          echo "Triggered Render deployment successfully."
+          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+            echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+            docker tag vocalicious-ci:test "${DOCKERHUB_USERNAME}/voice-food-app:latest"
+            docker tag vocalicious-ci:test "${DOCKERHUB_USERNAME}/voice-food-app:${GITHUB_SHA}"
+            docker push "${DOCKERHUB_USERNAME}/voice-food-app:latest"
+            docker push "${DOCKERHUB_USERNAME}/voice-food-app:${GITHUB_SHA}"
+          else
+            echo "Docker Hub secrets not configured; skipping Docker push."
+          fi
+
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Triggered Render deployment hook successfully."
+          else
+            echo "Render deploy hook not configured; Render auto-deploy from GitHub remains active."
+          fi
