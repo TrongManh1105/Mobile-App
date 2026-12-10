@@ -35,20 +35,20 @@ jobs:
       - name: Verify 60 unique dish images (MD5) match seed.py
         run: |
           python3 - <<'EOF'
-          import os, hashlib, sys
-          sys.path.insert(0, "backend")
-          from app.infrastructure.db.seed import SAMPLE_DISHES
+          import os, re, hashlib
 
-          assert len(SAMPLE_DISHES) == 60, f"Expected 60 dishes, got {len(SAMPLE_DISHES)}"
+          with open("backend/app/infrastructure/db/seed.py", encoding="utf-8") as f:
+              src = f.read()
+          image_urls = re.findall(r'"image_url"\s*:\s*"(/static/images/[^"]+)"', src)
+          assert len(image_urls) == 60, f"Expected 60 dish image_urls, got {len(image_urls)}"
           md5s = set()
-          for d in SAMPLE_DISHES:
-              rel = d["image_url"].lstrip("/")
-              path = os.path.join("backend", "app", rel)
+          for url in image_urls:
+              path = os.path.join("backend", "app", url.lstrip("/"))
               assert os.path.exists(path), f"Missing image file: {path}"
-              with open(path, "rb") as f:
-                  md5s.add(hashlib.md5(f.read()).hexdigest())
-          assert len(md5s) == len(SAMPLE_DISHES), f"Duplicate image MD5 detected: {len(md5s)}/{len(SAMPLE_DISHES)}"
-          print(f"Assets check passed: {len(SAMPLE_DISHES)}/60 dishes verified with 100% unique MD5.")
+              with open(path, "rb") as img:
+                  md5s.add(hashlib.md5(img.read()).hexdigest())
+          assert len(md5s) == len(image_urls), f"Duplicate image MD5 detected: {len(md5s)}/{len(image_urls)}"
+          print(f"Assets check passed: {len(image_urls)}/60 dishes verified with 100% unique MD5.")
           EOF
 
   # ==========================================================
@@ -84,7 +84,7 @@ jobs:
           cache-dependency-path: "backend/requirements.txt"
 
       - name: Install backend dependencies
-        run: pip install --no-cache-dir -r backend/requirements.txt
+        run: pip install -r backend/requirements.txt
 
       - name: Seed PostgreSQL 16 database (UPSERT test)
         env:
