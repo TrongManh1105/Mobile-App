@@ -1,11 +1,39 @@
-__pycache__
-*.pyc
-*.pyo
-*.pyd
-.pytest_cache
-.git
-.gitignore
+# Secrets & Environment
 .env
-tests
-*.md
+.env.*
+*.env
+*.pem
+*.key
+*credentials*.json
 
+# Local DBs & Logs
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+
+# Git, CI, IDE & AI Agent folders
+.git
+.github
+.gitignore
+.agent
+.gemini
+.impeccable
+.specify
+.vscode
+.idea
+
+# Caches, Tests & Docs
+__pycache__
+*.py[cod]
+.pytest_cache
+node_modules
+tests
+backend/tests
+mobile
+docs
+*.md
+*.pdf
+*.docx

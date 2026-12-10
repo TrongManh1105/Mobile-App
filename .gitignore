@@ -1,4 +1,37 @@
-# Python & Virtualenv
+# ==========================================
+# 1. SECRETS & ENVIRONMENT FILES (TUYỆT ĐỐI KHÔNG PUSH)
+# ==========================================
+.env
+.env.*
+*.env
+!.env.example
+!backend/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*secret*
+*credentials*.json
+service-account*.json
+!backend/app/core/security.py
+
+# ==========================================
+# 2. LOCAL DATABASES & LOGS
+# ==========================================
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# ==========================================
+# 3. PYTHON & TESTING CACHE
+# ==========================================
 __pycache__/
 *.py[cod]
 *$py.class
@@ -23,32 +56,33 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-
-# Testing & Cache
 .pytest_cache/
 .coverage
 htmlcov/
 .tox/
 .nox/
 
-# Database & Environment
-*.db
-*.db-journal
-*.sqlite3
-.env
-!.env.example
-
-# Node & Frontend
+# ==========================================
+# 4. NODE & MOBILE CLIENT CACHE
+# ==========================================
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# IDE & OS
+# ==========================================
+# 5. AI AGENTS, IDE & OS JUNK FILES
+# ==========================================
+.agent/
+.gemini/
+.impeccable/
 .idea/
 .vscode/
 *.swp
 *.swo
+*.tmp
+*.bak
 .DS_Store
 Thumbs.db
+desktop.ini
