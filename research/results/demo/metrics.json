@@ -1,0 +1,34 @@
+[
+  {
+    "method": "butterworth_highpass",
+    "input_snr_db": 14.97718353293,
+    "output_snr_db": 14.973025275254724,
+    "processing_seconds": 0.0029222409999931642,
+    "audio_seconds": 3.0,
+    "rtf": 0.0009740803333310547
+  },
+  {
+    "method": "spectral_subtraction",
+    "input_snr_db": 14.97718353293,
+    "output_snr_db": 25.61883606327845,
+    "processing_seconds": 0.018032438999995293,
+    "audio_seconds": 3.0,
+    "rtf": 0.006010812999998431
+  },
+  {
+    "method": "spectral_gating",
+    "input_snr_db": 14.97718353293,
+    "output_snr_db": 23.65552637328286,
+    "processing_seconds": 0.007271126000006234,
+    "audio_seconds": 3.0,
+    "rtf": 0.0024237086666687446
+  },
+  {
+    "method": "wiener_filter",
+    "input_snr_db": 14.97718353293,
+    "output_snr_db": 21.869279380879615,
+    "processing_seconds": 0.006756878999993887,
+    "audio_seconds": 3.0,
+    "rtf": 0.0022522929999979624
+  }
+]

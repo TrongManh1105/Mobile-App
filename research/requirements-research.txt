@@ -1,0 +1,10 @@
+matplotlib>=3.8
+pandas>=2.1
+librosa>=0.10.2
+soundfile>=0.12
+noisereduce>=3.0
+jiwer>=3.0
+# Optional metrics / VAD; install separately if compatible with your OS/Python:
+# pesq>=0.0.4
+# pystoi>=0.4.1
+# webrtcvad-wheels>=2.0.14

@@ -1,0 +1,1 @@
+Synthetic multi-tone demo only. Not human speech, not Vietnamese speech data, and not suitable for scientific claims or ASR evaluation.\n
